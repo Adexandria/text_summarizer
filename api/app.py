@@ -4,8 +4,8 @@ from typing import AsyncGenerator
 from fastapi import FastAPI
 from fastapi.responses import RedirectResponse
 
-from load_model import load_all_models
-from router import router
+from api.load_model import load_all_models
+from api.router import router
 
 
 @asynccontextmanager

@@ -1,7 +1,7 @@
 """Helpers for loading all models before the API starts serving requests."""
 
-from predict.qwen_inference import load_model as load_qwen_model
-from predict.t5_inference import load_model as load_t5_model
+from api.predict.qwen_inference import load_model as load_qwen_model
+from api.predict.t5_inference import load_model as load_t5_model
 
 
 def load_all_models() -> None:
