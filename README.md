@@ -67,34 +67,72 @@ Qwen scores roughly 7 to 7.5 ROUGE points higher on every metric. For Qwen, infe
 2. Run the cells in order. Each notebook installs its own extra dependencies (for example `trl`, `peft` and `bitsandbytes` for Qwen).
 3. The notebook prints the ROUGE scores and saves the fine-tuned model.
 
-### 2. Run the API locally (work in progress)
+### 2. Run the API locally
 
 ```bash
 pip install -r requirements.txt
-pip install uvicorn
 ```
 
-Create a `.env` file in the project root:
-> [!NOTE]
->  I built this API for my own personal project, which is why it is protected by an API key.
+Create a `.env` file in the project root and set a secret API key:
 
 ```
-API_KEY=your-secret-key
+API_KEY=replace-with-a-long-random-secret
 ```
 
-Place the trained weights in `models/` (see above), then start the service from the project root:
+Keep this key private. The API reads it from `.env` and requires it in the
+`X-API-Key` request header.
+
+Place the fine-tuned model files in these directories:
+
+| API model | Model files |
+|---|---|
+| `t5-v1` | `models/t5_small/` |
+| `t5-v2` | `models/t5-small-v2/` |
+| `qwen` | `models/qwen/content/qwen_wikihow_lora/checkpoint-500/` |
+
+Start the service from the repository root:
 
 ```bash
 python -m api.app
 ```
 
-The service listens on `http://127.0.0.1:8000`, and the interactive docs are available at `/docs`. A single `GET /summarize` endpoint takes the text to summarise and the model to use (`t5-v1`, `t5-v2` or `qwen`), protected by an API key.
+It listens at `http://127.0.0.1:8000`; interactive API documentation is
+available at `http://127.0.0.1:8000/docs`. All three model variants are loaded
+and cached during application startup, which only completes once they are ready.
+Qwen's base model is downloaded from Hugging Face on first load, so startup
+needs network access unless the base model is already cached locally.
+
+### Summarize text
+
+The `GET /summarize` endpoint accepts a required `text` query parameter and an
+optional `model` parameter (`t5-v1`, `t5-v2`, or `qwen`). The default is
+`t5-v1`. It returns JSON with the generated summary:
+
+```bash
+curl -G "http://127.0.0.1:8000/summarize" \
+  -H "X-API-Key: replace-with-a-long-random-secret" \
+  --data-urlencode "text=Mix the ingredients, pour the batter into a pan, and cook until golden." \
+  --data-urlencode "model=t5-v1"
+```
+
+Example response:
+
+```json
+{"summary":"Make golden pancakes"}
+```
+
+An unknown model or missing text is rejected with HTTP 422. A missing or
+incorrect API key is rejected with HTTP 401.
+
+Run the API and inference unit tests from the repository root with:
+
+```bash
+python -m unittest discover -s tests
+```
 
 ## Status and roadmap
 
-The notebooks and results above are complete. The API is under development and **has not been tested end-to-end yet**.
+The notebooks and benchmark results above are complete. The API preloads all three model variants during startup.
 
-- [ ] Test the `/summarize` endpoint for each model and fix any issues found
-- [ ] Add automated tests for the API and the authentication check
 - [ ] Record T5 latency and memory use to compare resource cost with Qwen
 - [ ] Add qualitative examples (inputs, references, and predictions side by side)
