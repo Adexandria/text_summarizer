@@ -2,6 +2,7 @@ from contextlib import asynccontextmanager
 from typing import AsyncGenerator
 
 from fastapi import FastAPI
+from fastapi.responses import RedirectResponse
 
 from load_model import load_all_models
 from router import router
@@ -21,12 +22,22 @@ def main() -> FastAPI:
         description="Summarize text with fine-tuned T5 and Qwen models.",
         version="1.0.0",
         lifespan=lifespan,
+        contact={
+            "name": "Adeola Aderibigbe",
+            "email": "adeolaaderibigbe09@gmail.com",
+            "url": "https://github.com/Adexandria",
+        },
+
     )
     app.include_router(router)
     return app
 
 
 app = main()
+
+@app.get("/", include_in_schema=False)
+async def root():
+    return RedirectResponse(url="/docs")
 
 
 if __name__ == "__main__":
