@@ -12,6 +12,9 @@
 *.env
 *.venv
 
+models/
+models/qwen/
+
 # User-specific files (MonoDevelop/Xamarin Studio)
 *.userprefs
 
