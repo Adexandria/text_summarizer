@@ -2,6 +2,7 @@ accelerate
 datasets
 evaluate
 fastapi
+httpx
 peft
 python-dotenv
 rouge-score
@@ -9,3 +10,4 @@ sentencepiece
 torch
 transformers
 tqdm
+uvicorn[standard]
