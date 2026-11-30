@@ -35,9 +35,7 @@ class T5InferenceTests(unittest.TestCase):
             second_result = t5_inference.load_model("t5-v2")
 
         expected_path = (
-            t5_inference.Path(t5_inference.__file__).resolve().parents[2]
-            / "models"
-            / "t5-small-v2"
+            "papri-ka/t5-small-summarizer-v2"
         )
         self.assertEqual(first_result, (model, tokenizer, "cpu"))
         self.assertIs(first_result, second_result)
@@ -104,11 +102,7 @@ class QwenInferenceTests(unittest.TestCase):
             device_map="auto",
             torch_dtype=qwen_inference.torch.float32,
         )
-        peft_model.from_pretrained.assert_called_once_with(
-            base_model,
-            qwen_inference.ADAPTER_PATH,
-        )
-        load_tokenizer.assert_called_once_with(qwen_inference.ADAPTER_PATH)
+        load_tokenizer.assert_called_once_with(qwen_inference.MODEL_ID)
 
     def test_predict_decodes_only_generated_tokens(self):
         model = Mock()
