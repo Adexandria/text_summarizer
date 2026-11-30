@@ -8,8 +8,8 @@ from transformers import AutoTokenizer, T5ForConditionalGeneration
 ModelName = Literal["t5-v1", "t5-v2"]
 
 MODEL_DIRECTORIES = {
-    "t5-v1": "t5_small",
-    "t5-v2": "t5-small-v2",
+    "t5-v1": "papri-ka/t5-small-summarizer-v1",
+    "t5-v2": "papri-ka/t5-small-summarizer-v2",
 }
 
 
@@ -19,11 +19,10 @@ def load_model(
 ) -> tuple[T5ForConditionalGeneration, AutoTokenizer, str]:
     """Load and cache a fine-tuned T5 model and its tokenizer."""
     try:
-        model_directory = MODEL_DIRECTORIES[model_name]
+        model_path = MODEL_DIRECTORIES[model_name]
     except KeyError as error:
         raise ValueError(f"Unsupported T5 model: {model_name}") from error
-
-    model_path = Path(__file__).resolve().parents[2] / "models" / model_directory
+    
     device = "cuda" if torch.cuda.is_available() else "cpu"
 
     tokenizer = AutoTokenizer.from_pretrained(model_path)

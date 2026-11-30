@@ -4,15 +4,7 @@ from pathlib import Path
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-MODEL_ID = "Qwen/Qwen2.5-1.5B-Instruct"
-ADAPTER_PATH = (
-    Path(__file__).resolve().parents[2]
-    / "models"
-    / "qwen"
-    / "content"
-    / "qwen_wikihow_lora"
-    / "checkpoint-500"
-)
+MODEL_ID = "papri-ka/qwen-qlora-summarizer-v1"
 
 SYSTEM_PROMPT = (
     "You are a concise text summarizer. Read the step-by-step instructions "
@@ -31,10 +23,10 @@ def load_model():
         device_map="auto",
         torch_dtype=dtype,
     )
-    model = PeftModel.from_pretrained(base_model, ADAPTER_PATH)
+    model = PeftModel.from_pretrained(base_model, MODEL_ID)
     model.eval()
 
-    tokenizer = AutoTokenizer.from_pretrained(ADAPTER_PATH)
+    tokenizer = AutoTokenizer.from_pretrained(MODEL_ID)
     tokenizer.padding_side = "left"
     return model, tokenizer
 
