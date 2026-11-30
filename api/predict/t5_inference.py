@@ -1,30 +1,48 @@
+from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 import torch
-from transformers import T5ForConditionalGeneration, AutoTokenizer
+from transformers import AutoTokenizer, T5ForConditionalGeneration
 
-def load_model(model_name: str = "t5_small"):
-    model_path = Path(__file__).resolve().parents[2] / "models" / model_name
+ModelName = Literal["t5-v1", "t5-v2"]
+
+MODEL_DIRECTORIES = {
+    "t5-v1": "t5_small",
+    "t5-v2": "t5-small-v2",
+}
+
+
+@lru_cache(maxsize=2)
+def load_model(
+    model_name: ModelName = "t5-v1",
+) -> tuple[T5ForConditionalGeneration, AutoTokenizer, str]:
+    """Load and cache a fine-tuned T5 model and its tokenizer."""
+    try:
+        model_directory = MODEL_DIRECTORIES[model_name]
+    except KeyError as error:
+        raise ValueError(f"Unsupported T5 model: {model_name}") from error
+
+    model_path = Path(__file__).resolve().parents[2] / "models" / model_directory
     device = "cuda" if torch.cuda.is_available() else "cpu"
 
     tokenizer = AutoTokenizer.from_pretrained(model_path)
     model = T5ForConditionalGeneration.from_pretrained(model_path).to(device)
     model.eval()
-    
+
     return model, tokenizer, device
 
 
-
-def predict(model_name: str ,input_text: str) -> str:
+def predict(model_name: ModelName, input_text: str) -> str:
+    """Generate a summary with one of the locally fine-tuned T5 models."""
     model, tokenizer, device = load_model(model_name)
-    
-    # Tokenize the input text
-    prompt = "summarize: " + input_text
     encoded = tokenizer(
-        prompt, return_tensors="pt", padding=True, truncation=True
+        f"summarize: {input_text}",
+        return_tensors="pt",
+        padding=True,
+        truncation=True,
     ).to(device)
 
-    # Generate predictions
     with torch.no_grad():
         outputs = model.generate(
             **encoded,
@@ -34,6 +52,4 @@ def predict(model_name: str ,input_text: str) -> str:
             early_stopping=True,
         )
 
-    # Decode the generated tokens to text
-    predicted_text = tokenizer.decode(outputs[0], skip_special_tokens=True)
-    return predicted_text
+    return tokenizer.decode(outputs[0], skip_special_tokens=True)
