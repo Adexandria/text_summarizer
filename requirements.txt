@@ -11,3 +11,5 @@ torch
 transformers
 tqdm
 uvicorn[standard]
+email-validator
+pytest
