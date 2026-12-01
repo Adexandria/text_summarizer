@@ -13,3 +13,4 @@ tqdm
 uvicorn[standard]
 email-validator
 pytest
+gradio

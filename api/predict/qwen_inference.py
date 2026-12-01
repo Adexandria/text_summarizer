@@ -24,7 +24,8 @@ def load_model():
         torch_dtype=dtype,
     )
     model = PeftModel.from_pretrained(base_model, MODEL_ID)
-    model.eval()
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    model.to(device).eval()
 
     tokenizer = AutoTokenizer.from_pretrained(MODEL_ID)
     tokenizer.padding_side = "left"
