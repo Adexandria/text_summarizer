@@ -3,6 +3,7 @@ from pathlib import Path
 
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
+from api.instrument import MODEL_REQUESTS, MODEL_LATENCY
 
 MODEL_ID = "papri-ka/qwen-qlora-summarizer-v1"
 
@@ -18,12 +19,11 @@ def load_model():
     from peft import PeftModel
 
     dtype = torch.float16 if torch.cuda.is_available() else torch.float32
-    base_model = AutoModelForCausalLM.from_pretrained(
+    model = AutoModelForCausalLM.from_pretrained(
         MODEL_ID,
         device_map="auto",
         torch_dtype=dtype,
     )
-    model = PeftModel.from_pretrained(base_model, MODEL_ID)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     model.to(device).eval()
 
@@ -51,13 +51,16 @@ def predict(text: str) -> str:
         return_tensors="pt",
     ).to(model.device)
 
-    with torch.no_grad():
-        outputs = model.generate(
+    MODEL_REQUESTS.labels(model="qwen").inc()
+
+    with MODEL_LATENCY.labels(model="qwen").time():
+        with torch.no_grad():
+            outputs = model.generate(
             **inputs,
             max_new_tokens=24,
             do_sample=False,
             pad_token_id=tokenizer.eos_token_id,
-        )
+         )
 
     generated_tokens = outputs[0, inputs["input_ids"].shape[-1] :]
     return tokenizer.decode(generated_tokens, skip_special_tokens=True).strip()

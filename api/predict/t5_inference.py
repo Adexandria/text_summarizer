@@ -4,6 +4,7 @@ from typing import Literal
 
 import torch
 from transformers import AutoTokenizer, T5ForConditionalGeneration
+from api.instrument import MODEL_REQUESTS, MODEL_LATENCY
 
 ModelName = Literal["t5-v1", "t5-v2"]
 
@@ -41,9 +42,11 @@ def predict(model_name: ModelName, input_text: str) -> str:
         padding=True,
         truncation=True,
     ).to(device)
+    MODEL_REQUESTS.labels(model=model_name).inc()
 
-    with torch.no_grad():
-        outputs = model.generate(
+    with MODEL_LATENCY.labels(model=model_name).time():
+        with torch.no_grad():
+            outputs = model.generate(
             **encoded,
             max_length=128,
             num_beams=4,

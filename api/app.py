@@ -7,6 +7,7 @@ from fastapi.responses import RedirectResponse
 
 from api.load_model import load_all_models
 from api.router import router
+from api.instrument import instrumentator, MODEL_REQUESTS, MODEL_LATENCY
 
 
 @asynccontextmanager
@@ -31,6 +32,7 @@ def main() -> FastAPI:
 
     )
     app.include_router(router)
+    instrumentator.instrument(app).expose(app,include_in_schema=False, should_gzip=True)
     return app
 
 
@@ -47,4 +49,4 @@ if __name__ == "__main__":
     load_dotenv()
    
     PORT = os.getenv("PORT", 8000)
-    uvicorn.run(app, host="0.0.0.0", port=PORT)
+    uvicorn.run(app, host="127.0.0.1", port=PORT)
