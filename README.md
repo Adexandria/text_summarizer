@@ -130,9 +130,14 @@ Run the API and inference unit tests from the repository root with:
 python -m unittest discover -s tests
 ```
 
+## Visualization using Prometheus and Grafana
+![grafana visualization](Img/Grafana.png)
+
+> **Note:** The reported latency reflects inference on a local CPU (localhost), not performance on the hosted server.
+
 ## Status and roadmap
 
 The notebooks and benchmark results above are complete. The API preloads all three model variants during startup.
 
-- [ ] Record T5 latency and memory use to compare resource cost with Qwen
+- [X] Record latency and compare with Qwen
 - [ ] Add qualitative examples (inputs, references, and predictions side by side)
