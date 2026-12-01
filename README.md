@@ -1,8 +1,8 @@
 # Text Summarizer: Qwen2.5 (QLoRA) vs. T5-small
 
-A small benchmark of two fine-tuned models on the same summarisation task, plus a FastAPI service to query them.
+A small benchmark of two fine-tuned models on the same summarisation task, plus a FastAPI service to query them. This is available on [Gradio interface](https://papri-ka-text-summarizer.hf.space)
 
-The task is **step list → short imperative title**: given the steps of a WikiHow article, the model produces a concise title such as *"Make Banana Pancakes"*. Both models are trained and evaluated on the same data splits, so their scores are directly comparable.
+The task is **step list → short imperative title**: given the steps of a WikiHow article, the model produces a concise title such as *"Make Banana Pancakes"*. Both models are trained and evaluated on the same data splits, so their scores are directly comparable. 
 
 | | Qwen2.5-1.5B-Instruct + QLoRA | T5-small (full fine-tune) |
 |---|---|---|
@@ -118,7 +118,7 @@ curl -G "http://127.0.0.1:8000/summarize" \
 Example response:
 
 ```json
-{"summary":"Make golden pancakes"}
+{"summary": "Make golden pancakes"}
 ```
 
 An unknown model or missing text is rejected with HTTP 422. A missing or
